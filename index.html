@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Online</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+            margin: 0;
+            padding: 10px;
+        }
+
+        h1 { color: #333; margin: 10px 0; }
+
+        /* Estilo da Tabela (Grade) */
+        .bingo-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            max-width: 90vw; /* 90% da largura da tela */
+            max-height: 70vh; /* Limita altura para caber na horizontal */
+            background-color: #444;
+            padding: 10px;
+            border-radius: 10px;
+        }
+
+        /* Estilo de cada Quadrado */
+        .cell {
+            aspect-ratio: 1 / 1; /* Mantém o formato de quadrado */
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border-radius: 5px;
+            user-select: none;
+            transition: background 0.3s;
+        }
+
+        /* Cor quando clicado (Marcado) */
+        .cell.marked {
+            background-color: #ffcc00;
+            color: #d32f2f;
+            text-decoration: line-through;
+        }
+
+        .cell:hover { background-color: #e0e0e0; }
+
+        .btn-reset {
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>BINGO</h1>
+    
+    <div class="bingo-board" id="board">
+        </div>
+
+    <button class="btn-reset" onclick="generateBoard()">Nova Cartela</button>
+
+    <script>
+        function generateBoard() {
+            const board = document.getElementById('board');
+            board.innerHTML = ''; // Limpa a cartela atual
+
+            // Regra do Bingo: Colunas B, I, N, G, O (1-15, 16-30, etc.)
+            let columns = [
+                getRandomNumbers(1, 15, 5),
+                getRandomNumbers(16, 30, 5),
+                getRandomNumbers(31, 45, 5),
+                getRandomNumbers(46, 60, 5),
+                getRandomNumbers(61, 75, 5)
+            ];
+
+            // Transpor colunas para linhas para criar o HTML
+            for (let row = 0; row < 5; row++) {
+                for (let col = 0; col < 5; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    // O meio da cartela (3ª linha, 3ª coluna) geralmente é livre
+                    if (row === 2 && col === 2) {
+                        cell.innerText = 'FREE';
+                        cell.classList.add('marked');
+                    } else {
+                        cell.innerText = columns[col][row];
+                        cell.onclick = function() {
+                            this.classList.toggle('marked');
+                        };
+                    }
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        // Função para pegar números aleatórios sem repetir
+        function getRandomNumbers(min, max, count) {
+            let nums = [];
+            while (nums.length < count) {
+                let r = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (nums.indexOf(r) === -1) nums.push(r);
+            }
+            return nums;
+        }
+
+        // Inicia a primeira cartela
+        generateBoard();
+    </script>
+</body>
+</html>
